@@ -51,7 +51,12 @@ static func draw_selected_enemy(app, target) -> void:
 static func draw_officer_sheet(app, target, enemy = null) -> void:
 	var layout := FieldMenuLayout.new(target)
 	# 超宽屏按高度封顶，上下各留六个逻辑像素。
-	layout.scale = minf(layout.scale, (GameDisplay.LOGICAL_HEIGHT - 12.0) / SHEET_HEIGHT)
+	if GameDisplay.is_stretch_4_3():
+		layout.scale = minf(layout.scale, (float(target.canvas_width) * 0.5 - 4.0) / 872.0)
+		layout.scale_y = minf(0.245, (GameDisplay.LOGICAL_HEIGHT - 16.0) / SHEET_HEIGHT)
+	else:
+		layout.scale = minf(layout.scale, (GameDisplay.LOGICAL_HEIGHT - 12.0) / SHEET_HEIGHT)
+		layout.scale_y = layout.scale
 	var id: int = enemy.id if enemy != null else app.statistics_officer
 	var profile = NostalgicOfficer.get_entry(id)
 	var member = app.state.member(id) if enemy == null and not app.statistics_reserve else null
@@ -153,13 +158,13 @@ static func _draw_stats(app, target, layout: FieldMenuLayout, bounds: Rect2i, un
 	var values := [unit.strength, unit.intelligence, unit.agility, unit.attack, unit.defense, strategy]
 	var inner := bounds.grow(-layout.pixels(30))
 	# 只对整条的宽高取整一次，六行使用同一把尺。超出量表的数值仍原样显示。
-	var x := inner.position.x + layout.pixels(218)
+	var x := inner.position.x + layout.pixels(246 if GameDisplay.is_stretch_4_3() else 218)
 	var width := inner.end.x - x
-	var height := layout.pixels(24)
+	var height := layout.pixels_y(24)
 	for i in values.size():
 		var line := FieldMenuLayout.row(inner, i, values.size())
 		var label := line
-		label.size.x = layout.pixels(186)
+		label.size.x = layout.pixels(226 if GameDisplay.is_stretch_4_3() else 186)
 		var value := "无限" if unlimited and i == values.size() - 1 else str(values[i])
 		_pair(app, target, layout, label, STAT_LABELS[i], value)
 		var y := line.get_center().y - (height >> 1)

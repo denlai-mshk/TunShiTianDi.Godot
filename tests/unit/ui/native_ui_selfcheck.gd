@@ -79,7 +79,7 @@ func _run() -> void:
 		check(board.patch_margin_left == 11 and board.texture != null, "native nine patch")
 		check(portrait != null and portrait.position == Vector2(30,40) * ui.ratio, "portrait position")
 		check(labels.size() == 3 and labels.has("攻击") and labels.has("靖圣") and labels.has("军师妙算"), "text")
-		check(labels["攻击"].get_theme_font_size("font_size") == roundi(10 * ui.ratio), "font size")
+		check(labels["攻击"].get_theme_font_size("font_size") == roundi(10 * ui.ratio), "font size got=%s exp=%s ratio=%s" % [labels["攻击"].get_theme_font_size("font_size"), roundi(10 * ui.ratio), ui.ratio])
 		check(labels["攻击"].modulate.a8 == board.modulate.a8, "window fade synchronization")
 		check(labels["军师妙算"].modulate.a8 == 255, "independent layers")
 		if i == 0:

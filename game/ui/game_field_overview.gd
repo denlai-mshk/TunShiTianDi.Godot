@@ -44,11 +44,12 @@ static func draw_overview_commands(app, target, layout: FieldMenuLayout,
 static func _draw_party_header(app, target, painter: RomArt, layout: FieldMenuLayout) -> void:
 	UiSkin.frame(target, layout.overview)
 	var leader: int = -1 if app.state.formation.size() == 0 else app.state.formation[0]
-	UiSkin.scaled_portrait(target, painter, leader, layout.rect(-690.0, 376.0, 200.0, 200.0), true)
-	draw_reference_text(app, target, layout, "大将", layout.centered(-387.0, 326.0, 150.0, 100.0), 44, UiSkin.muted)
+	var head_left := -750.0 if GameDisplay.is_stretch_4_3() else -690.0
+	UiSkin.scaled_portrait(target, painter, leader, layout.rect(head_left, 390.0 if GameDisplay.is_stretch_4_3() else 376.0, 200.0, 200.0), true)
+	draw_reference_text(app, target, layout, "大将", layout.centered(head_left + 303.0, 326.0, 150.0, 100.0), 44, UiSkin.muted)
 	draw_reference_text(app, target, layout,
 		"无" if leader < 0 else GameMenus.menu_member_name(app, app.state.member(leader)),
-		layout.rect(-462.0, 276.0, 250.0, 100.0), 44)
+		layout.rect(head_left + 228.0, 276.0, 250.0, 100.0), 44)
 
 
 static func draw_overview_party(app, target, painter: RomArt, layout: FieldMenuLayout,
@@ -56,33 +57,36 @@ static func draw_overview_party(app, target, painter: RomArt, layout: FieldMenuL
 	_draw_party_header(app, target, painter, layout)
 	if not roster.is_empty():
 		UiSkin.frame(target, layout.roster)
+	var compact := GameDisplay.is_stretch_4_3()
 	var count := mini(roster.size(), 7)
 	for slot in count:
 		var member = app.state.member(roster[slot])
 		if member == null:
 			continue
-		var top: float = 105.0 - slot * 70.0
-		var name: Rect2i = layout.rect(-611.0, top, 294.0, 70.0)
-		var troops: Rect2i = layout.rect(-308.0, top, 367.0, 70.0)
+		var top: float = (112.0 - slot * 72.0) if compact else (105.0 - slot * 70.0)
+		var name: Rect2i = layout.rect(-686.0 if compact else -611.0, top, 270.0 if compact else 294.0, 72.0 if compact else 70.0)
+		var troops: Rect2i = layout.rect(-410.0 if compact else -308.0, top, 412.0 if compact else 367.0, 72.0 if compact else 70.0)
+		var troop_text := "%d/%d" % [member.soldiers, member.maximum_soldiers] if compact \
+			else str(member.soldiers) + " / " + str(member.maximum_soldiers)
 		draw_reference_text(app, target, layout, GameMenus.menu_member_name(app, member), name, 42)
-		draw_reference_text(app, target, layout,
-			str(member.soldiers) + " / " + str(member.maximum_soldiers), troops,
+		draw_reference_text(app, target, layout, troop_text, troops,
 			42, null, HORIZONTAL_ALIGNMENT_RIGHT)
 		if slot == roster_selection:
-			draw_field_cursor(app, target, layout, layout.roster.position.x + layout.pixels(34), _rect_center_y(name))
+			draw_field_cursor(app, target, layout, layout.roster.position.x + layout.pixels(28 if compact else 34), _rect_center_y(name))
 
-	draw_reference_text(app, target, layout, "军师", layout.centered(284.0, 101.0, 180.0, 100.0),
+	var strat_x := 228.0 if compact else 284.0
+	draw_reference_text(app, target, layout, "军师", layout.centered(strat_x, 101.0, 180.0, 100.0),
 		44, UiSkin.muted, HORIZONTAL_ALIGNMENT_CENTER)
 	if app.state.strategist_id >= 0:
 		UiSkin.scaled_portrait(target, painter, app.state.strategist_id,
-			layout.rect(184.0, 46.0, 200.0, 200.0), true)
+			layout.rect(strat_x - 100.0, 46.0, 200.0, 200.0), true)
 		draw_reference_text(app, target, layout, GameMenus.menu_member_name(app, app.state.member(app.state.strategist_id)),
-			layout.centered(284, -190, 340, 82), 42, null, HORIZONTAL_ALIGNMENT_CENTER)
-	draw_reference_text(app, target, layout, "谋", layout.centered(154.0, -271.0, 60.0, 100.0), 42, UiSkin.muted)
+			layout.centered(strat_x, -190, 340, 82), 42, null, HORIZONTAL_ALIGNMENT_CENTER)
+	draw_reference_text(app, target, layout, "谋", layout.centered(strat_x - 130.0, -271.0, 60.0, 100.0), 42, UiSkin.muted)
 	draw_reference_text(app, target, layout, str(app.state.sp) + "/" + str(app.state.strategy_capacity),
-		layout.centered(321.0, -271.0, 250.0, 100.0), 42, null, HORIZONTAL_ALIGNMENT_RIGHT)
+		layout.centered(strat_x + 37.0, -271.0, 250.0, 100.0), 42, null, HORIZONTAL_ALIGNMENT_RIGHT)
 	draw_reference_text(app, target, layout, FormationRules.name(app.state.map_formation_id),
-		layout.centered(286.0, -352.0, 320.0, 100.0), 42, null, HORIZONTAL_ALIGNMENT_RIGHT)
+		layout.centered(strat_x + 2.0, -352.0, 320.0, 100.0), 42, null, HORIZONTAL_ALIGNMENT_RIGHT)
 
 
 static func draw_overview_resources(app, target, layout: FieldMenuLayout) -> void:
@@ -106,8 +110,9 @@ static func draw_resource_summary(target, layout: FieldMenuLayout, frame: Rect2i
 static func draw_overview_value(target, layout: FieldMenuLayout,
 		bounds: Rect2i, label: String, value: int) -> void:
 	var label_width: int = layout.pixels(85)
-	if GameDisplay.touch_enabled and GameplaySettings.pixel_font():
-		label_width = maxi(label_width, ceili(2 * PixelUiFont.full_width(layout.pixels(39))))
+	if (GameDisplay.touch_enabled or GameDisplay.is_stretch_4_3()) and GameplaySettings.pixel_font():
+		var min_points := maxi(10, layout.pixels(39)) if GameDisplay.is_stretch_4_3() else layout.pixels(39)
+		label_width = maxi(label_width, ceili(2 * PixelUiFont.full_width(min_points)))
 	var name := Rect2i(bounds.position.x, bounds.position.y, label_width, bounds.size.y)
 	var number := Rect2i(name.end.x, bounds.position.y, bounds.end.x - name.end.x, bounds.size.y)
 	draw_reference_text(null, target, layout, label, name, 39, UiSkin.muted)
@@ -122,8 +127,9 @@ static func draw_reference_text(app, target, layout: FieldMenuLayout, text,
 	for i in text.length():
 		advance += 0.59 if text.unicode_at(i) < 128 else 1.0
 	var points := layout.pixels(point_size)
-	if GameDisplay.touch_enabled and GameplaySettings.pixel_font() and point_size >= 42:
-		points = maxi(10, points)
+	if (GameDisplay.touch_enabled or GameDisplay.is_stretch_4_3()) and GameplaySettings.pixel_font():
+		if point_size >= 42 or (GameDisplay.is_stretch_4_3() and point_size >= 39):
+			points = maxi(10, points)
 	var size: int = mini(points,
 		maxi(1, floori(float(bounds.size.x) / advance)))
 	UiSkin.text(target, text, bounds.position.x, bounds.position.y, bounds.size.x, bounds.size.y, size, color, alignment, VERTICAL_ALIGNMENT_CENTER)
@@ -254,8 +260,10 @@ static func present_field_list(app, command, team_page: int = -1, order: FieldOr
 		if team_page >= 0:
 			draw_overview_commands(app, target, layout, layout.submenu, TEAM_LABELS, team_page)
 		if order != null:
-			var left := layout.rect(-765, 145, 593, 550)
-			var right := layout.rect(-148, 145, 593, 550)
+			var col_w := 562.0 if GameDisplay.is_stretch_4_3() else 593.0
+			var right_x := -182.0 if GameDisplay.is_stretch_4_3() else -148.0
+			var left := layout.rect(-765, 145, col_w, 550)
+			var right := layout.rect(right_x, 145, col_w, 550)
 			_draw_order_column(app, target, layout, left, "待选", order.remaining,
 					current.selection if current.show_cursor else -1)
 			_draw_order_column(app, target, layout, right, "已排", order.selected)
@@ -272,23 +280,24 @@ static func draw_settings(app, target, layout: FieldMenuLayout, panel: MenuPanel
 		panel.draw_mapping(app, target, layout)
 		return
 	var header := layout.overview
-	header.size.y = layout.pixels(92)
+	header.size.y = layout.pixels_y(92)
 	UiSkin.frame(target, header)
 	draw_reference_text(app, target, layout, panel.title, header, 42, null, HORIZONTAL_ALIGNMENT_CENTER)
-	var frame := layout.overview.grow_individual(0, -header.size.y - layout.pixels(FieldMenuLayout.COLUMN_GAP), 0, 0)
+	var frame := layout.overview.grow_individual(0, -header.size.y - layout.pixels_y(FieldMenuLayout.COLUMN_GAP), 0, 0)
 	UiSkin.frame(target, frame)
-	var margin := layout.pixels(24)
+	var margin := layout.pixels_y(24)
 	var content := frame.grow_individual(0, -margin, 0, -margin)
-	var arrow := Vector2i(layout.pixels(20), layout.pixels(32))
+	var arrow := Vector2i(layout.pixels(20), layout.pixels_y(32))
 	# 触屏上给方向盘留出左边的空位，分类标题与说明各自对齐。
-	var label_inset := layout.pixels(328 if GameDisplay.touch_enabled else 100)
-	var summary_inset := layout.pixels(660 if GameDisplay.touch_enabled else 480)
+	var touch_inset := GameDisplay.touch_enabled and not (GameDisplay.is_stretch_4_3() and not GameplaySettings.virtual_buttons())
+	var label_inset := layout.pixels(328 if touch_inset else 100)
+	var summary_inset := layout.pixels(660 if touch_inset else 480)
 	for i in panel.entries.size():
-		var row := FieldMenuLayout.row(content, i, panel.entries.size(), layout.pixels(132))
+		var row := FieldMenuLayout.row(content, i, panel.entries.size(), layout.pixels_y(132))
 		var entry: MenuEntry = panel.entries[i]
 		var active := panel.show_cursor and i == panel.selection
 		var tint = RpgPanelStyle.accent if active else UiSkin.white
-		var label := row.grow_individual(-layout.pixels(328 if GameDisplay.touch_enabled else 278), 0, -layout.pixels(640), 0)
+		var label := row.grow_individual(-layout.pixels(328 if touch_inset else (140 if GameDisplay.is_stretch_4_3() else 278)), 0, -layout.pixels(580 if GameDisplay.is_stretch_4_3() else 640), 0)
 		if entry is FieldSettings.Link:
 			label = Rect2i(row.position.x + label_inset, row.position.y,
 					summary_inset - label_inset - margin, row.size.y)
@@ -296,7 +305,7 @@ static func draw_settings(app, target, layout: FieldMenuLayout, panel: MenuPanel
 			draw_reference_text(app, target, layout, entry.menu_label, label, 42, tint)
 			draw_reference_text(app, target, layout, entry.summary, summary, 37, UiSkin.muted)
 		elif entry is FieldSettings.Option:
-			var value := row.grow_individual(-layout.pixels(690), 0, -layout.pixels(196), 0)
+			var value := row.grow_individual(-layout.pixels(640 if GameDisplay.is_stretch_4_3() else 690), 0, -layout.pixels(120 if GameDisplay.is_stretch_4_3() else 196), 0)
 			draw_reference_text(app, target, layout, entry.caption, label, 39, tint)
 			draw_reference_text(app, target, layout, entry.value_text, value, 39, tint, HORIZONTAL_ALIGNMENT_CENTER)
 			var top := roundi(_rect_center_y(row) - arrow.y * 0.5)

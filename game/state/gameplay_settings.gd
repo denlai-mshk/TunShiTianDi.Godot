@@ -4,7 +4,12 @@ extends RefCounted
 
 
 const REWARD_MULTIPLIERS: Array = [1, 0, 2, 4, 8]
+const FONT_SCALE_MIN := 120
+const FONT_SCALE_MAX := 180
+const DIALOGUE_FONT_SCALE_MIN := 120
+const DIALOGUE_FONT_SCALE_MAX := 200
 enum PortraitStyle { DEFAULT, FIRST, SECOND }
+enum DisplayAspect { AUTO, NTSC_4_3 }
 
 
 class SettingsData extends RefCounted:
@@ -15,6 +20,9 @@ class SettingsData extends RefCounted:
 	var walk_through_walls: bool = false
 	var pixel_font: bool = true
 	var portrait_style := PortraitStyle.DEFAULT
+	var display_aspect := DisplayAspect.AUTO
+	var font_scale_percent := FONT_SCALE_MIN
+	var dialogue_font_scale_percent := DIALOGUE_FONT_SCALE_MIN
 	var crt_filter: bool = false
 	var hd2d_perspective: bool = true
 	var actor_outline: bool = true
@@ -35,6 +43,9 @@ class SettingsData extends RefCounted:
 			"walkThroughWalls": walk_through_walls,
 			"pixelFont": pixel_font,
 			"portraitStyle": portrait_style,
+			"displayAspect": display_aspect,
+			"fontScalePercent": font_scale_percent,
+			"dialogueFontScalePercent": dialogue_font_scale_percent,
 			"crtFilter": crt_filter,
 			"hd2dPerspective": hd2d_perspective,
 			"actorOutline": actor_outline,
@@ -64,6 +75,16 @@ class SettingsData extends RefCounted:
 		var style = d.get("portraitStyle")
 		if (style is int or style is float) and int(style) in PortraitStyle.values():
 			portrait_style = int(style) as PortraitStyle
+		var aspect = d.get("displayAspect")
+		if aspect is int or aspect is float:
+			var aspect_int := int(aspect)
+			display_aspect = DisplayAspect.NTSC_4_3 if aspect_int >= 1 else DisplayAspect.AUTO
+		var fscale = d.get("fontScalePercent")
+		if fscale is int or fscale is float:
+			font_scale_percent = clampi(int(fscale), FONT_SCALE_MIN, FONT_SCALE_MAX)
+		var dfscale = d.get("dialogueFontScalePercent")
+		if dfscale is int or dfscale is float:
+			dialogue_font_scale_percent = clampi(int(dfscale), DIALOGUE_FONT_SCALE_MIN, DIALOGUE_FONT_SCALE_MAX)
 		if d.has("crtFilter"):
 			crt_filter = JsonFields.saved_flag(d["crtFilter"])
 		if d.has("hd2dPerspective"):
@@ -136,6 +157,41 @@ static func portrait_style() -> PortraitStyle:
 
 static func set_portrait_style(value: int) -> void:
 	_update_settings(func(data): data.portrait_style = value as PortraitStyle)
+
+
+static func display_aspect() -> DisplayAspect:
+	return _current().display_aspect
+
+
+static func set_display_aspect(value: int) -> void:
+	var aspect := DisplayAspect.NTSC_4_3 if value >= 1 else DisplayAspect.AUTO
+	_update_settings(func(data): data.display_aspect = aspect)
+
+
+static func font_scale_percent() -> int:
+	return int(_current().font_scale_percent)
+
+
+static func font_scale() -> float:
+	return float(font_scale_percent()) / 100.0
+
+
+static func set_font_scale_percent(percent: int) -> void:
+	var clamped := clampi(percent, FONT_SCALE_MIN, FONT_SCALE_MAX)
+	_update_settings(func(data): data.font_scale_percent = clamped)
+
+
+static func dialogue_font_scale_percent() -> int:
+	return int(_current().dialogue_font_scale_percent)
+
+
+static func dialogue_font_scale() -> float:
+	return float(dialogue_font_scale_percent()) / 100.0
+
+
+static func set_dialogue_font_scale_percent(percent: int) -> void:
+	var clamped := clampi(percent, DIALOGUE_FONT_SCALE_MIN, DIALOGUE_FONT_SCALE_MAX)
+	_update_settings(func(data): data.dialogue_font_scale_percent = clamped)
 
 
 static func pixel_font() -> bool:

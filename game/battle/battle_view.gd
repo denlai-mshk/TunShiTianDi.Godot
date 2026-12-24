@@ -1158,10 +1158,11 @@ func draw_message_with_source_prompt(screen, message, speaker_id: int, revealed_
 	var full_lines := PackedStringArray()
 	var visible_start := 0
 	var start := 0
+	var dialogue_scale := GameplaySettings.dialogue_font_scale()
 	var advance := 0
 	for index in text.length():
 		var glyph: int = text.unicode_at(index)
-		var glyph_width: int = 0 if glyph == 10 else ceili(art.advance(glyph) * DOCK_TEXT_SIZE / 16.0)
+		var glyph_width: int = 0 if glyph == 10 else ceili(art.advance(glyph) * DOCK_TEXT_SIZE * dialogue_scale / 16.0)
 		if glyph == 10 or advance + glyph_width > width:
 			full_lines.append(text.substr(start, index - start))
 			start = index + 1 if glyph == 10 else index
@@ -1172,10 +1173,11 @@ func draw_message_with_source_prompt(screen, message, speaker_id: int, revealed_
 		advance += glyph_width
 	full_lines.append(text.substr(start))
 	lines.append(text.substr(visible_start, limit - visible_start))
-	var visible_rows: int = 3 if source_aftermath_window else 4
-	var row_height: int = 13 if source_aftermath_window else 12
+	var base_rows: int = 3 if source_aftermath_window else 4
+	var visible_rows: int = 2 if dialogue_scale >= 1.55 else mini(base_rows, 3 if dialogue_scale >= 1.2 else base_rows)
+	var row_height: int = floori(float(message_bounds.size.y - 10) / float(visible_rows))
 	var top := UiSkin.centered_rows_top(message_bounds, visible_rows, row_height)
-	var first: int = maxi(0, lines.size() - visible_rows) if source_aftermath_window else 0
+	var first: int = maxi(0, lines.size() - visible_rows) if (source_aftermath_window or lines.size() > visible_rows) else 0
 	if screen is UiScene:
 		screen.section.dialogue_page = "\n".join(full_lines)
 	for row in visible_rows:

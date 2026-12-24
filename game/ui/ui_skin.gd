@@ -173,6 +173,9 @@ static func framed_portrait(screen, art: RomArt, id: int, bounds: Rect2i, on_lef
 
 static func scaled_portrait(screen, art: RomArt, id: int, bounds: Rect2i, on_left: bool) -> void:
 	if id >= 0:
+		if bounds.size.x != bounds.size.y:
+			var side := mini(bounds.size.x, bounds.size.y)
+			bounds = Rect2i(bounds.position + (bounds.size - Vector2i(side, side)) / 2, Vector2i(side, side))
 		art.portrait_bounds(screen, id, bounds, not on_left)
 
 static func text(screen, label: String, x: int, y: int, width: int, height: int, font_size: int,

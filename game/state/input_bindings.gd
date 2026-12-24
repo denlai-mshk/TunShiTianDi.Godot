@@ -3,8 +3,8 @@ extends RefCounted
 ## 只改游戏的八个动作，不改 Godot 的 ui_*。键盘、手柄键和摇杆方向分别保存。
 
 const ACTIONS := ["move_up", "move_down", "move_left", "move_right",
-		"fc_confirm", "fc_cancel", "fc_start", "fc_select"]
-const LABELS := ["上", "下", "左", "右", "确认", "取消", "开始", "选择"]
+		"fc_confirm", "fc_cancel", "fc_menu", "fc_start", "fc_select"]
+const LABELS := ["上", "下", "左", "右", "确认", "取消", "菜单", "开始", "选择"]
 const KEYBOARD := "keyboard"
 const BUTTON := "button"
 const AXIS := "axis"
