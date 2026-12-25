@@ -172,8 +172,27 @@
 
 ---
 
-## 授權與素材鳴謝
+## 授權、版權與免責聲明
 
-- **原版遊戲程式與素材**：[Quantum-Links/TunShiTianDi.Godot](https://github.com/Quantum-Links/TunShiTianDi.Godot)（原作者：林克斯），本分支完全沿用原專案授權條款與素材聲明。
-- **黑體字型**：採用 Google / Adobe 開源字型 **Noto Sans CJK HK Bold（思源黑體香港粗體）**，依 [SIL Open Font License 1.1](https://openfontlicense.org/) 授權裁剪使用。
-- **像素字型**：採用 **Fusion Pixel Font（縫合像素字體）**，依 SIL Open Font License 1.1 授權裁剪使用（見 `assets/ui/pixel/LICENSES/`）。
+### 1. 非官方與非商業性質聲明
+- 本專案（`TC-CRT` 分支）為個人愛好者基於技術研究與懷舊交流所製作的**非官方、非營利（Non-Commercial）免費同人改版**，與任何原版遊戲權利人之間**不存在任何官方合作、授權、贊助或背書關係**。
+- 本專案全程免費公開，**絕不涉及任何收費、商業用途或營利行為**；請勿將本專案及其發佈包用於任何商業販售或牟利活動。
+
+### 2. 原作版權尊重與權利歸屬
+- 原作《吞食天地（天地を喰らう）》系列之遊戲名稱、角色形象、劇情設定、音樂旋律、音效及相關衍生視覺內容，其一切著作權、商標權與相關智慧財產權**完全歸屬於原權利人（包括但不限於 CAPCOM Co., Ltd.、本宮宏志／本宮企劃、集英社及各自權利方）所有**。
+- 本專案對原版作品及各權利人抱持最高尊重，絕無任何侵權或冒用之意圖。本公開倉庫**不包含**任何可直接運行的原版紅白機（FC/NES）卡帶 ROM 映像檔。
+
+### 3. 程式碼授權範圍與第三方組件
+- **原版重製原創程式碼**：源自 [Quantum-Links/TunShiTianDi.Godot](https://github.com/Quantum-Links/TunShiTianDi.Godot)（原作者：林克斯），其有權授權之原創程式碼依 [0BSD 授權條款（LICENSE）](LICENSE) 釋出；詳細權利邊界請參閱 [THIRD_PARTY.md](THIRD_PARTY.md)。
+- **本分支新增修改**：本分支僅對自身新增的介面調整、繁簡轉換對照表、配置腳本與說明文件作出非商業分享；任何取材自原作或經重繪、編配、打包之美術、音樂與遊戲數據素材，**均不因隨專案發佈而獲得任何開源或商業再授權**，權利均保留予各自原權利人。
+- **開源引擎與字型鳴謝**：
+  - **遊戲引擎**：[Godot Engine](https://godotengine.org/)（MIT 授權）
+  - **黑體字型**：Google / Adobe 開源字型 **Noto Sans CJK HK Bold（思源黑體香港粗體）**，依 [SIL Open Font License 1.1](https://openfontlicense.org/) 授權裁剪使用
+  - **像素字型**：**Fusion Pixel Font（縫合像素字體）**，依 SIL Open Font License 1.1 授權裁剪使用（見 `assets/ui/pixel/LICENSES/`）
+
+### 4. 按現狀提供（AS IS）與風險免責
+- 本專案之原始碼、Windows 壓縮包及 Android APK 均按「**現狀（AS IS）**」提供，維護者不作任何明示或暗示之擔保（包括但不限於適銷性、特定用途適用性或不侵權擔保）。
+- 使用者自行下載、安裝、遊玩或接駁任何硬件設備（包括手機、電腦、視訊轉換器或 CRT 電視）所產生之任何直接或間接損失與風險，均由使用者自行承擔。
+
+### 5. 權利人通知與即時下架承諾
+- 如任何原版權利人、素材作者或相關權利方認為本專案內的任何檔案、圖片、連結或發佈內容涉及版權或署名疑慮，請透過本專案之 **[GitHub Issues](https://github.com/denlai-mshk/TunShiTianDi.Godot/issues)** 與維護者聯絡並註明涉及的檔案路徑及說明；維護者將於核實後**第一時間配合修正署名、移除或下架相關內容**。
