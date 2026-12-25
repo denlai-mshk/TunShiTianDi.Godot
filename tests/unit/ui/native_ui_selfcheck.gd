@@ -19,9 +19,7 @@ func _initialize() -> void:
 func _run() -> void:
 	GameplaySettings.settings = GameplaySettings.SettingsData.new()
 	check(not GameplaySettings.pixel_font(), "新建配置默认使用黑体字体")
-	check(GameplaySettings.traditional_chinese(), "新建配置默认使用繁体中文")
-	# 本段核对原版简体基线布局，随后检查两套字体的切换及缩放。
-	GameplaySettings.settings.traditional_chinese = false
+	# 本段核对原版基线布局，随后检查两套字体的切换及缩放。
 	GameplaySettings.settings.pixel_font = false
 	GameplaySettings.settings.font_scale_percent = 100
 	GameplaySettings.settings.dialogue_font_scale_percent = 100

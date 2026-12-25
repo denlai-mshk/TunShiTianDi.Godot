@@ -11,7 +11,6 @@ var _scans: Array[Sprite2D] = []
 var _portrait_positions: Array[Vector2] = []
 var _last_size := Vector2i.ZERO
 var _pixel_font := false
-var _traditional := false
 
 
 func _ready() -> void:
@@ -26,10 +25,8 @@ func present(view: TitleView, frame: int, subframe: float) -> void:
 	show()
 	var size := GameDisplay.render_size()
 	var pixel := GameplaySettings.pixel_font()
-	var trad := GameplaySettings.traditional_chinese()
-	if _last_size != size or _pixel_font != pixel or _traditional != trad:
+	if _last_size != size or _pixel_font != pixel:
 		_pixel_font = pixel
-		_traditional = trad
 		_last_size = size
 		var area := GameDisplay.frame_rect(size.x, size.y)
 		position = area.position
@@ -146,12 +143,6 @@ func _layout_page(view: TitleView, page: int) -> void:
 		if row.page != page:
 			continue
 		var letters := []
-		var raw_chars := PackedStringArray()
-		for glyph in row.glyphs:
-			if not glyph.space:
-				raw_chars.append(String.chr(view._art.database.reference_character(glyph.code)))
-		var row_text := ZhScript.translate("".join(raw_chars))
-		var char_index := 0
 		for glyph in row.glyphs:
 			if glyph.space:
 				continue
@@ -163,9 +154,7 @@ func _layout_page(view: TitleView, page: int) -> void:
 				_glyphs.append(label)
 			var label := _glyphs[used]
 			used += 1
-			var ch := raw_chars[char_index]
-			label.text = row_text.substr(char_index, 1) if row_text.length() == raw_chars.size() else ZhScript.translate(ch)
-			char_index += 1
+			label.text = String.chr(view._art.database.reference_character(glyph.code))
 			if _pixel_font:
 				PixelUiFont.layout(label, label.text, Rect2(glyph.x, glyph.y, 16, 16), ratio,
 						UiSkin.BODY_SIZE * ratio, Vector2(0.5, 0.5))

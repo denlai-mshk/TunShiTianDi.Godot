@@ -122,10 +122,7 @@ func adjusted(node: Control, bounds: Rect2) -> Rect2:
 func bind_label(caption: String, font: Font, points: int, bounds: Rect2, horizontal: HorizontalAlignment,
 		vertical: VerticalAlignment,
 		ink: Color, order: int, fit_digits := false) -> void:
-	var trad := GameplaySettings.traditional_chinese()
-	if trad:
-		caption = ZhScript.translate(caption)
-	var page_text := ZhScript.translate(dialogue_page) if trad and not dialogue_page.is_empty() else dialogue_page
+	var page_text := dialogue_page
 	var node := acquire("Label", order) as Label
 	# 开窗时只有透明度在变，沿用同一份字形、字号和像素位置。
 	if node.modulate != ink:
@@ -134,7 +131,7 @@ func bind_label(caption: String, font: Font, points: int, bounds: Rect2, horizon
 	var is_dialogue := name == &"DialogueBox" or not page_text.is_empty()
 	var font_scale := 1.0 if fit_digits else (GameplaySettings.dialogue_font_scale() if is_dialogue else GameplaySettings.font_scale())
 	var fs := maxi(1, roundi((points + int(_font_offsets.get(node, 0))) * _ratio * text_scale * font_scale))
-	var key := [caption, font, fs, bounds, horizontal, vertical, _ratio, center_ideographs, _pixel_font, fit_digits, page_text, font_scale, trad]
+	var key := [caption, font, fs, bounds, horizontal, vertical, _ratio, center_ideographs, _pixel_font, fit_digits, page_text, font_scale]
 	if node.get_meta(&"layout_key", []) == key:
 		return
 	node.set_meta(&"layout_key", key)

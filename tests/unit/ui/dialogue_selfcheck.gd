@@ -201,7 +201,6 @@ func _check_instant_input(app: FakeApp) -> void:
 
 func _initialize() -> void:
 	GameplaySettings.settings = GameplaySettings.SettingsData.new()
-	GameplaySettings.settings.traditional_chinese = false
 	GameplaySettings.settings.font_scale_percent = 120
 	GameplaySettings.settings.dialogue_font_scale_percent = 120
 	var db = RomDatabaseScript.load_data()

@@ -22,7 +22,6 @@ class SettingsData extends RefCounted:
 	var skip_random_encounters: bool = false
 	var no_food_consumption: bool = false
 	var walk_through_walls: bool = false
-	var traditional_chinese: bool = true
 	var pixel_font: bool = false
 	var portrait_style := PortraitStyle.DEFAULT
 	var display_aspect := DisplayAspect.AUTO
@@ -47,7 +46,6 @@ class SettingsData extends RefCounted:
 			"skipRandomEncounters": skip_random_encounters,
 			"noFoodConsumption": no_food_consumption,
 			"walkThroughWalls": walk_through_walls,
-			"traditionalChinese": traditional_chinese,
 			"pixelFont": pixel_font,
 			"portraitStyle": portrait_style,
 			"displayAspect": display_aspect,
@@ -78,8 +76,6 @@ class SettingsData extends RefCounted:
 			no_food_consumption = JsonFields.saved_flag(d["noFoodConsumption"])
 		if d.has("walkThroughWalls"):
 			walk_through_walls = JsonFields.saved_flag(d["walkThroughWalls"])
-		if d.has("traditionalChinese"):
-			traditional_chinese = JsonFields.saved_flag(d["traditionalChinese"], traditional_chinese)
 		if d.has("pixelFont"):
 			pixel_font = JsonFields.saved_flag(d["pixelFont"], pixel_font)
 		var style = d.get("portraitStyle")
@@ -221,10 +217,6 @@ static func set_battle_zoom(value: int) -> void:
 	_update_settings(func(data): data.battle_zoom = clamped)
 
 
-static func traditional_chinese() -> bool:
-	return _current().traditional_chinese
-
-
 static func pixel_font() -> bool:
 	return _current().pixel_font
 
@@ -306,10 +298,6 @@ static func set_instant_dialogue(enabled: bool) -> void:
 
 static func set_input_memory(enabled: bool) -> void:
 	_update_settings(func(data): data.input_memory = enabled)
-
-
-static func set_traditional_chinese(enabled: bool) -> void:
-	_update_settings(func(data): data.traditional_chinese = enabled)
 
 
 static func set_pixel_font(enabled: bool) -> void:

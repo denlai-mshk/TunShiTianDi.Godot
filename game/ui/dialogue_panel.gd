@@ -159,7 +159,7 @@ func _init(text, speaker: int, completion_: Callable, formatter_: RomTextFormatt
 	glyph_sound = glyph_sound_
 	self.speaker = speaker
 	automatic_completion = automatic_completion_
-	var normalized: String = "" if text == null else ZhScript.translate(text)
+	var normalized: String = "" if text == null else text
 	var trimmed: String = normalized.rstrip("\f")
 	source_trailing_pages = normalized.length() - trimmed.length()
 	var segments: Array = [""] if trimmed == "" else trimmed.split("\f", true)

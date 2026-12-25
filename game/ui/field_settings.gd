@@ -67,7 +67,7 @@ static func _reward(label: String, getter: Callable, setter: Callable) -> Option
 
 static func show(app, selection := 0) -> void:
 	var common := "文字、音量、音乐、按键记忆"
-	var display := "繁简、字体、大小、头像、比例"
+	var display := "字体、大小、头像、缩放、比例"
 	var mapping := "键盘、手柄"
 	if GameDisplay.touch_enabled:
 		common = "文字、音量、音乐、按键记忆、虚拟键"
@@ -126,14 +126,10 @@ static func _percent_option(caption: String, min_pct: int, max_pct: int, getter:
 
 
 static func _show_display(app) -> void:
-	var lang_option := Option.new("繁简中文", ["简体", "繁体"], int(GameplaySettings.traditional_chinese()),
-			func(i: int): GameplaySettings.set_traditional_chinese(i == 1))
-	lang_option.read_index = func(): return int(GameplaySettings.traditional_chinese())
 	var font_option := Option.new("字体风格", ["黑体", "像素"], int(GameplaySettings.pixel_font()),
 			func(i: int): GameplaySettings.set_pixel_font(i == 1))
 	font_option.read_index = func(): return int(GameplaySettings.pixel_font())
 	var entries := [
-		lang_option,
 		font_option,
 		_percent_option("菜单大小", GameplaySettings.FONT_SCALE_MIN, GameplaySettings.FONT_SCALE_MAX,
 				GameplaySettings.font_scale_percent, GameplaySettings.set_font_scale_percent),

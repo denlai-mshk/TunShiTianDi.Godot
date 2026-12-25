@@ -273,7 +273,7 @@ static func draw_skill_effect(app, target, layout: FieldMenuLayout, skill: Array
 		var wrap_cols := maxi(10, floori(20.0 / GameplaySettings.font_scale()))
 		var wrapped: Array = []
 		for idx in effects.size():
-			var src: String = ZhScript.translate(str(effects[idx]))
+			var src: String = str(effects[idx])
 			var lines := FieldTextLayout.wrap_chinese(src, wrap_cols)
 			for line in lines:
 				wrapped.append([line, idx == 0])
