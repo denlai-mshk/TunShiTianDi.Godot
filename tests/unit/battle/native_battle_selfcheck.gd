@@ -54,8 +54,10 @@ func _check_shared_gauge(app: GameApplication, view: BattleView) -> void:
 		_ok(allied.value == 40 and enemy.value == 40 and scene.unit(0, 1).bar.value == 25,
 				"兵力条采用当前演出兵数，敌将上限不影响刻度")
 		var plain: bool = terrain == BattleBackdrop.BackdropTerrain.PLAINS
-		_ok(allied.material.get_shader_parameter("ink") == PaletteDisplay.color(0x28 if plain else 0x26)
-				and enemy.material.get_shader_parameter("ink") == PaletteDisplay.color(0x22 if plain else 0x28),
+		var expected_ally := BattleGauge.TERRAIN_COLOR if plain else BattleGauge.ALLY_TIER_COLORS[1]
+		var expected_enemy := BattleGauge.ENEMY_TIER_COLORS[1] if plain else BattleGauge.TERRAIN_COLOR
+		_ok(allied.material.get_shader_parameter("ink") == expected_ally
+				and enemy.material.get_shader_parameter("ink") == expected_enemy,
 				"重用战斗节点时关羽和周瑜分别在平地和水面显示黄条")
 	# 相同画面重画时不应反复隐藏角色，清空一帧时仍要让所有部件退场。
 	var unit := scene.unit(0, 0)

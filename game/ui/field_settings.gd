@@ -139,6 +139,7 @@ static func _show_display(app) -> void:
 				GameplaySettings.font_scale_percent, GameplaySettings.set_font_scale_percent),
 		_percent_option("对话大小", GameplaySettings.DIALOGUE_FONT_SCALE_MIN, GameplaySettings.DIALOGUE_FONT_SCALE_MAX,
 				GameplaySettings.dialogue_font_scale_percent, GameplaySettings.set_dialogue_font_scale_percent),
+		Option.new("战斗缩放", ["标准 100%", "放大 125%", "特写 145%"], GameplaySettings.battle_zoom(), GameplaySettings.set_battle_zoom),
 		Option.new("武将头像", ["默认", "一代", "二代"], GameplaySettings.portrait_style(), GameplaySettings.set_portrait_style),
 		_toggle("人物描边", GameplaySettings.actor_outline(), GameplaySettings.set_actor_outline),
 		_toggle("CRT滤镜", GameplaySettings.crt_filter(), GameplaySettings.set_crt_filter),
