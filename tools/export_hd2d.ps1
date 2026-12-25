@@ -11,8 +11,8 @@ $archive = Join-Path $root 'build\TunShiTianDi-HD2D.zip'
 if ($Versioned) {
     $setting = Select-String '^config/version="([0-9.]+)"' -LiteralPath "$root/project.godot"
     $version = $setting.Matches[0].Groups[1].Value
-    $folder = Join-Path $root "build\HD2D-v$version"
-    $archive = Join-Path $root "build\TunShiTianDi-HD2D-v$version-Windows-x64.zip"
+    $folder = Join-Path $root "build\HD2D-v$version-TC-CRT"
+    $archive = Join-Path $root "build\TunShiTianDi-HD2D-v$version-Windows-x64-TC-CRT.zip"
 }
 $player = Join-Path $folder 'TunShiTianDi.exe'
 $pack = Join-Path $folder 'TunShiTianDi.pck'
@@ -43,7 +43,9 @@ try {
     }
     foreach ($entry in $relativeFiles) {
         $path = Join-Path $root $entry
-        [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $path, $entry) | Out-Null
+        if (Test-Path -LiteralPath $path) {
+            [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $path, $entry) | Out-Null
+        }
     }
 } finally {
     $zip.Dispose()

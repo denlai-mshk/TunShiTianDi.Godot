@@ -31,7 +31,9 @@ if ($CreateSigningKey) {
 }
 $versionLine = Select-String '^version/name="([0-9.]+)"' -Path "$root/export_presets.cfg"
 $version = $versionLine.Matches[0].Groups[1].Value
-$name = "TunShiTianDi-HD2D-v$version-Android.apk"
+$pkgLine = Select-String '^package/unique_name="([^"]+)"' -Path "$root/export_presets.cfg"
+$pkgName = $pkgLine.Matches[0].Groups[1].Value
+$name = "TunShiTianDi-HD2D-v$version-Android-TC-CRT.apk"
 New-Item -ItemType Directory -Path $out -Force | Out-Null
 Push-Location $out
 try {
@@ -63,7 +65,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'APK alignment check failed' }
     $info = & $aapt dump badging $name
     if ($LASTEXITCODE -ne 0 -or $info -match '^application-debuggable' -or
-            !($info -match "^package: name='com.quantumlinks.tunshitiandi'.*versionName='$version'")) { throw 'Unexpected Android package' }
+            !($info -match "^package: name='$([regex]::Escape($pkgName))'.*versionName='$version'")) { throw 'Unexpected Android package' }
     $nativeCode = ($info -match '^native-code:') -join ' '
     if ($nativeCode -notmatch "^native-code:\s+'arm64-v8a'\s*$") {
         throw "Expected an ARM64-only APK. aapt reported: $nativeCode"
