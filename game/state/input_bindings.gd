@@ -8,7 +8,7 @@ const LABELS := ["上", "下", "左", "右", "确认", "取消", "菜单", "开�
 const KEYBOARD := "keyboard"
 const BUTTON := "button"
 const AXIS := "axis"
-const PAD_NAMES := ["A", "B", "X", "Y", "Back", "Guide", "Start", "L3", "R3",
+const PAD_NAMES := ["A/×", "B/○", "X/□", "Y/△", "Back", "Guide", "Start", "L3", "R3",
 		"LB", "RB", "十字上", "十字下", "十字左", "十字右", "菜单", "P1", "P2", "P3", "P4", "触摸板"]
 const KEY_NAMES := {KEY_UP: "上", KEY_DOWN: "下", KEY_LEFT: "左", KEY_RIGHT: "右",
 		KEY_ENTER: "回车", KEY_SPACE: "空格", KEY_ESCAPE: "Esc", KEY_BACKSPACE: "退格"}
@@ -177,4 +177,5 @@ static func captions(action: String) -> Array:
 			keys.append(name)
 		else:
 			pad.append(name)
-	return [" / ".join(keys), " / ".join(pad)]
+	var sep := "/" if GameDisplay.is_stretch_4_3() else " / "
+	return [sep.join(keys), sep.join(pad)]

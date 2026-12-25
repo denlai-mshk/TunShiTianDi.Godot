@@ -122,15 +122,19 @@ func adjusted(node: Control, bounds: Rect2) -> Rect2:
 func bind_label(caption: String, font: Font, points: int, bounds: Rect2, horizontal: HorizontalAlignment,
 		vertical: VerticalAlignment,
 		ink: Color, order: int, fit_digits := false) -> void:
+	var trad := GameplaySettings.traditional_chinese()
+	if trad:
+		caption = ZhScript.translate(caption)
+	var page_text := ZhScript.translate(dialogue_page) if trad and not dialogue_page.is_empty() else dialogue_page
 	var node := acquire("Label", order) as Label
 	# 开窗时只有透明度在变，沿用同一份字形、字号和像素位置。
 	if node.modulate != ink:
 		node.modulate = ink
 	bounds = adjusted(node, bounds)
-	var is_dialogue := name == &"DialogueBox" or not dialogue_page.is_empty()
-	var font_scale := GameplaySettings.dialogue_font_scale() if is_dialogue else GameplaySettings.font_scale()
+	var is_dialogue := name == &"DialogueBox" or not page_text.is_empty()
+	var font_scale := 1.0 if fit_digits else (GameplaySettings.dialogue_font_scale() if is_dialogue else GameplaySettings.font_scale())
 	var fs := maxi(1, roundi((points + int(_font_offsets.get(node, 0))) * _ratio * text_scale * font_scale))
-	var key := [caption, font, fs, bounds, horizontal, vertical, _ratio, center_ideographs, _pixel_font, fit_digits, dialogue_page, font_scale]
+	var key := [caption, font, fs, bounds, horizontal, vertical, _ratio, center_ideographs, _pixel_font, fit_digits, page_text, font_scale, trad]
 	if node.get_meta(&"layout_key", []) == key:
 		return
 	node.set_meta(&"layout_key", key)
@@ -138,7 +142,7 @@ func bind_label(caption: String, font: Font, points: int, bounds: Rect2, horizon
 		if fit_digits:
 			PixelUiFont.fit_digits(node, caption, bounds, _ratio, horizontal)
 			return
-		PixelUiFont.layout(node, caption, bounds, _ratio, fs, Vector2(horizontal, vertical) * 0.5, dialogue_page)
+		PixelUiFont.layout(node, caption, bounds, _ratio, fs, Vector2(horizontal, vertical) * 0.5, page_text)
 		return
 	PixelUiFont.restore(node)
 	var max_w := bounds.size.x * _ratio
@@ -147,8 +151,8 @@ func bind_label(caption: String, font: Font, points: int, bounds: Rect2, horizon
 		var measured_w := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		if measured_w > max_w and measured_w > 0.0:
 			fs = maxi(1, floori(fs * max_w / measured_w))
-		if fs > max_h:
-			fs = maxi(1, floori(max_h))
+		if fs > roundi(max_h):
+			fs = maxi(1, roundi(max_h))
 	var origin := bounds.position * _ratio
 	if horizontal != HORIZONTAL_ALIGNMENT_LEFT:
 		var width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x

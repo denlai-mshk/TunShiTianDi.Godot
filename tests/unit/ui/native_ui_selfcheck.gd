@@ -18,9 +18,13 @@ func _initialize() -> void:
 
 func _run() -> void:
 	GameplaySettings.settings = GameplaySettings.SettingsData.new()
-	check(GameplaySettings.pixel_font(), "新建配置默认使用像素字体")
-	# 本段核对宋体布局，随后检查两套字体的切换及缩放。
+	check(not GameplaySettings.pixel_font(), "新建配置默认使用黑体字体")
+	check(GameplaySettings.traditional_chinese(), "新建配置默认使用繁体中文")
+	# 本段核对原版简体基线布局，随后检查两套字体的切换及缩放。
+	GameplaySettings.settings.traditional_chinese = false
 	GameplaySettings.settings.pixel_font = false
+	GameplaySettings.settings.font_scale_percent = 100
+	GameplaySettings.settings.dialogue_font_scale_percent = 100
 	var app: GameApplication = load("res://game/main/main.tscn").instantiate()
 	root.add_child(app)
 	await process_frame
@@ -79,7 +83,7 @@ func _run() -> void:
 		check(board.patch_margin_left == 11 and board.texture != null, "native nine patch")
 		check(portrait != null and portrait.position == Vector2(30,40) * ui.ratio, "portrait position")
 		check(labels.size() == 3 and labels.has("攻击") and labels.has("靖圣") and labels.has("军师妙算"), "text")
-		check(labels["攻击"].get_theme_font_size("font_size") == roundi(10 * ui.ratio), "font size got=%s exp=%s ratio=%s" % [labels["攻击"].get_theme_font_size("font_size"), roundi(10 * ui.ratio), ui.ratio])
+		check(labels["攻击"].get_theme_font_size("font_size") == roundi(10 * ui.ratio), "font size")
 		check(labels["攻击"].modulate.a8 == board.modulate.a8, "window fade synchronization")
 		check(labels["军师妙算"].modulate.a8 == 255, "independent layers")
 		if i == 0:

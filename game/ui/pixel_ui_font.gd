@@ -50,30 +50,40 @@ static func layout(node: Label, caption: String, bounds: Rect2, ratio: float,
 	var font := font_for(grid)
 	var width := _text_width(font, grid, caption, page)
 	var desired_scale := base_dot
-	if requested_px > 12.0 * base_dot:
-		grid = 12
-		font = LARGE
-		width = _text_width(font, grid, caption, page)
+	if GameDisplay.is_stretch_4_3():
+		# 4:3 CRT 模式下统一按最清晰的 12px 点阵平滑适配字号，避免同菜单相邻行在 12/10/8 点阵间骤降错位。
+		if requested_px >= 9.0 * base_dot:
+			grid = 12
+			font = LARGE
+			width = _text_width(font, grid, caption, page)
 		desired_scale = requested_px / float(grid)
-	elif (GameplaySettings.font_scale_percent() > GameplaySettings.FONT_SCALE_MIN \
-			or GameplaySettings.dialogue_font_scale_percent() > GameplaySettings.DIALOGUE_FONT_SCALE_MIN) \
-			and requested_px > float(grid) * base_dot:
-		desired_scale = requested_px / float(grid)
-	while grid > 8 and (width * desired_scale > box.size.x + 0.01 or
-			((GameDisplay.touch_enabled or desired_scale > base_dot) and grid * desired_scale > box.size.y + 0.01)):
-		if desired_scale > base_dot:
-			desired_scale = base_dot
-			continue
-		grid -= 2
-		font = font_for(grid)
-		width = _text_width(font, grid, caption, page)
-	if desired_scale > base_dot:
 		var fit := minf((box.size.x + 0.01) / maxf(width, 1.0), (box.size.y + 0.01) / float(grid))
-		dot = clampf(minf(desired_scale, fit), base_dot, desired_scale)
-	elif GameDisplay.touch_enabled:
-		# 高密度小窗先换点阵，再降低整数倍率。窄栏里的长物品名也不能越界。
-		var fit := minf((box.size.x + 0.01) / maxf(width, 1.0), (box.size.y + 0.01) / grid)
-		dot = clampf(floorf(fit), 1.0, base_dot)
+		dot = maxf(0.5, minf(desired_scale, fit))
+	else:
+		if requested_px > 12.0 * base_dot:
+			grid = 12
+			font = LARGE
+			width = _text_width(font, grid, caption, page)
+			desired_scale = requested_px / float(grid)
+		elif (GameplaySettings.font_scale_percent() > GameplaySettings.FONT_SCALE_MIN \
+				or GameplaySettings.dialogue_font_scale_percent() > GameplaySettings.DIALOGUE_FONT_SCALE_MIN) \
+				and requested_px > float(grid) * base_dot:
+			desired_scale = requested_px / float(grid)
+		while grid > 8 and (width * desired_scale > box.size.x + 0.01 or
+				((GameDisplay.touch_enabled or desired_scale > base_dot) and grid * desired_scale > box.size.y + 0.01)):
+			if desired_scale > base_dot:
+				desired_scale = base_dot
+				continue
+			grid -= 2
+			font = font_for(grid)
+			width = _text_width(font, grid, caption, page)
+		if desired_scale > base_dot:
+			var fit := minf((box.size.x + 0.01) / maxf(width, 1.0), (box.size.y + 0.01) / float(grid))
+			dot = clampf(minf(desired_scale, fit), base_dot, desired_scale)
+		elif GameDisplay.touch_enabled:
+			# 高密度小窗先换点阵，再降低整数倍率。窄栏里的长物品名也不能越界。
+			var fit := minf((box.size.x + 0.01) / maxf(width, 1.0), (box.size.y + 0.01) / grid)
+			dot = clampf(floorf(fit), 1.0, base_dot)
 
 	# 以场景中心为原点对齐整格，避免居中、右对齐或窗口变宽时产生半格偏移。
 	var center: Vector2 = Vector2(GameDisplay.render_size()) * 0.5 - node.get_parent().global_position

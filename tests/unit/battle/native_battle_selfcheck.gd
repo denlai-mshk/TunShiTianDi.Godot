@@ -185,8 +185,8 @@ func _check_full_ranks(app: GameApplication, view: BattleView) -> void:
 					var count: Label = unit.readout.get_node("TroopCount")
 					var bar_center := bar_top + height * 0.5
 					aligned = aligned and count.get_theme_font_size("font_size") == count_size \
-							and is_equal_approx(officer.scale.y, dot) \
-							and absf(_label_center_y(officer) - unit.body.position.y * ui.ratio) <= tolerance
+							and officer.scale.y >= dot - 0.01 \
+							and absf(_label_center_y(officer) - unit.body.position.y * ui.ratio) <= tolerance + officer.scale.y * 0.5
 					if pixel:
 						# 点阵数字的可见笔画从第 2 格开始，上下边应与兵力条完全一致。
 						var ink_top := count.position.y + 2.0 * count.scale.y

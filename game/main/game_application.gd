@@ -739,6 +739,8 @@ func late_update() -> void:
 	var music: int
 	if mode == ScreenMode.TITLE:
 		music = title_music
+	elif records_active and state == null:
+		music = SoundRules.TITLE_MUSIC
 	elif records_active or state == null:
 		music = SoundRules.RECORD_MENU_MUSIC
 	elif battle != null:

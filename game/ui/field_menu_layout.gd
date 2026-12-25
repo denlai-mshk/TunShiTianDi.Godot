@@ -64,7 +64,7 @@ const COMMAND_HEIGHT := 560.0
 var commands: Rect2i:
 	get:
 		if GameDisplay.is_stretch_4_3():
-			return rect(450.0, 450.0, 360.0, COMMAND_HEIGHT)
+			return rect(450.0, 450.0, 360.0, 596.0)
 		return rect(SIDEBAR_LEFT, 450, SIDEBAR_WIDTH, COMMAND_HEIGHT)
 
 
@@ -72,8 +72,10 @@ var level_badge: Rect2i:
 	get:
 		var menu := commands
 		var inset := pixels(20 if GameDisplay.is_stretch_4_3() else 42)
-		return Rect2i(menu.position.x + inset, menu.end.y + pixels_y(COLUMN_GAP),
-				menu.size.x - 2 * inset, pixels_y(86))
+		var gap := pixels_y(14 if GameDisplay.is_stretch_4_3() else COLUMN_GAP)
+		var height := pixels_y(76 if GameDisplay.is_stretch_4_3() else 86)
+		return Rect2i(menu.position.x + inset, menu.end.y + gap,
+				menu.size.x - 2 * inset, height)
 
 var resources: Rect2i:
 	get:
@@ -85,7 +87,7 @@ var resources: Rect2i:
 var skill_details: Rect2i:
 	get:
 		var area := overview
-		var height := 2 * pixels_y(100)
+		var height := pixels_y(450) if GameDisplay.is_stretch_4_3() else 2 * pixels_y(100)
 		return Rect2i(area.position.x, area.end.y - height, area.size.x, height)
 
 
@@ -126,6 +128,9 @@ var equipment: Rect2i:
 var inventory: Rect2i:
 	get:
 		var area := inventory_body if inventory_body.has_area() else overview
+		if GameDisplay.is_stretch_4_3():
+			var right_w := roundi(area.size.x * 0.56)
+			return Rect2i(area.end.x - right_w, area.position.y, right_w, area.size.y)
 		return Rect2i(area.get_center().x, area.position.y, (area.size.x + 1) >> 1, area.size.y)
 
 

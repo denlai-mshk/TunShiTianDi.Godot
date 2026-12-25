@@ -5,6 +5,7 @@ extends Control
 var _metrics: Dictionary = {}
 var _ratio: float = 0.0
 var _pixel_font := false
+var _traditional := false
 
 
 func _ready() -> void:
@@ -18,28 +19,34 @@ func remember(node: Control) -> void:
 	var box := Rect2(node.position, node.size)
 	var points := 0
 	var alignment := Vector2.ZERO
+	var original_text := ""
 	if node is Label:
 		points = node.get_theme_font_size(&"font_size")
 		if node.custom_minimum_size.y > 0:
 			box.size.y = node.custom_minimum_size.y
 		alignment = Vector2(node.horizontal_alignment, node.vertical_alignment) * 0.5
-	_metrics[node] = [box, points, alignment]
+		original_text = node.text
+	_metrics[node] = [box, points, alignment, original_text]
 
 
 func fit(ratio: float) -> void:
 	var pixel := GameplaySettings.pixel_font()
-	if is_equal_approx(ratio, _ratio) and _pixel_font == pixel:
+	var trad := GameplaySettings.traditional_chinese()
+	if is_equal_approx(ratio, _ratio) and _pixel_font == pixel and _traditional == trad:
 		return
 	_ratio = ratio
 	_pixel_font = pixel
+	_traditional = trad
 	for child in _metrics:
 		var metrics: Array = _metrics[child]
 		var box: Rect2 = metrics[0]
 		var points: int = metrics[1]
 		var origin := box.position * ratio
 		if child is Label:
+			var text_shown := ZhScript.translate(metrics[3])
+			child.text = text_shown
 			if pixel:
-				PixelUiFont.layout(child, child.text, box, ratio, points * ratio, metrics[2])
+				PixelUiFont.layout(child, text_shown, box, ratio, points * ratio, metrics[2])
 				continue
 			PixelUiFont.restore(child)
 			var size_px := maxi(1, roundi(points * ratio))
@@ -47,7 +54,7 @@ func fit(ratio: float) -> void:
 			# Label 内置居中会先截断半像素，和贴图的取整方向相反。
 			var align: Vector2 = metrics[2]
 			var font: Font = child.get_theme_font(&"font")
-			var width := font.get_string_size(child.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x
+			var width := font.get_string_size(text_shown, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x
 			origin.x += (box.size.x * ratio - width) * align.x
 			origin.y += (box.size.y - points) * ratio * align.y
 			child.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
