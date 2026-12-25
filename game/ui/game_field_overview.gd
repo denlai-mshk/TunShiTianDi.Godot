@@ -356,7 +356,7 @@ static func draw_settings(app, target, layout: FieldMenuLayout, panel: MenuPanel
 	var content := frame.grow_individual(0, -margin, 0, -margin)
 	var arrow := Vector2i(layout.pixels(20), layout.pixels_y(32))
 	# 触屏上给方向盘留出左边的空位，分类标题与说明各自对齐。
-	var touch_inset := GameDisplay.touch_enabled and GameplaySettings.virtual_buttons()
+	var touch_inset := GameDisplay.touch_enabled and TouchControls.active_visible
 	var label_inset := layout.pixels(328 if touch_inset else 78)
 	var summary_inset := layout.pixels(660 if touch_inset else 504)
 	for i in panel.entries.size():

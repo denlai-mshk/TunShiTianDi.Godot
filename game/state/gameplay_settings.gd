@@ -12,6 +12,7 @@ const DIALOGUE_FONT_SCALE_DEFAULT := 145
 const DIALOGUE_FONT_SCALE_MAX := 200
 enum PortraitStyle { DEFAULT, FIRST, SECOND }
 enum Language { SIMPLIFIED, TRADITIONAL }
+enum VirtualButtons { OFF, AUTO, ON }
 enum DisplayAspect { AUTO, NTSC_4_3 }
 enum BattleZoom { STANDARD, LARGE, CLOSEUP }
 const BATTLE_ZOOM_FACTORS: Array[float] = [1.0, 1.25, 1.45]
@@ -33,7 +34,7 @@ class SettingsData extends RefCounted:
 	var crt_filter: bool = false
 	var hd2d_perspective: bool = true
 	var actor_outline: bool = true
-	var virtual_buttons: bool = true
+	var virtual_buttons := VirtualButtons.AUTO
 	var swap_touch_ab: bool = false
 	var input_bindings: Dictionary = {}
 	var master_volume := 4
@@ -107,7 +108,11 @@ class SettingsData extends RefCounted:
 		if d.has("actorOutline"):
 			actor_outline = JsonFields.saved_flag(d["actorOutline"], actor_outline)
 		if d.has("virtualButtons"):
-			virtual_buttons = JsonFields.saved_flag(d["virtualButtons"], virtual_buttons)
+			var saved_virtual = d["virtualButtons"]
+			if saved_virtual is bool:
+				virtual_buttons = VirtualButtons.ON if saved_virtual else VirtualButtons.OFF
+			elif (saved_virtual is int or saved_virtual is float) and int(saved_virtual) in VirtualButtons.values():
+				virtual_buttons = int(saved_virtual) as VirtualButtons
 		if d.has("swapTouchAB"):
 			swap_touch_ab = JsonFields.saved_flag(d["swapTouchAB"])
 		if d.get("inputBindings") is Dictionary:
@@ -258,7 +263,7 @@ static func actor_outline() -> bool:
 	return _current().actor_outline
 
 
-static func virtual_buttons() -> bool:
+static func virtual_buttons() -> VirtualButtons:
 	return _current().virtual_buttons
 
 
@@ -341,8 +346,15 @@ static func set_actor_outline(enabled: bool) -> void:
 	_update_settings(func(data): data.actor_outline = enabled)
 
 
-static func set_virtual_buttons(enabled: bool) -> void:
-	_update_settings(func(data): data.virtual_buttons = enabled)
+static func set_virtual_buttons(value) -> void:
+	var mode: VirtualButtons
+	if value is bool:
+		mode = VirtualButtons.ON if value else VirtualButtons.OFF
+	elif (value is int or value is float) and int(value) in VirtualButtons.values():
+		mode = int(value) as VirtualButtons
+	else:
+		mode = VirtualButtons.AUTO
+	_update_settings(func(data): data.virtual_buttons = mode)
 
 
 static func set_input_bindings(bindings: Dictionary, swap_ab: bool) -> void:

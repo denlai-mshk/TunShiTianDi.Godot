@@ -29,7 +29,7 @@ func _init(controls: TouchControls, on_back: Callable) -> void:
 
 
 static func _show_touch_row() -> bool:
-	return GameDisplay.touch_enabled and GameplaySettings.virtual_buttons()
+	return GameDisplay.touch_enabled and TouchControls.active_visible
 
 
 func _update_values() -> void:
