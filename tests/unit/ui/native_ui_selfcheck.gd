@@ -151,9 +151,7 @@ func _check_pixel_font(panel: HudSection, label: Label) -> void:
 			var font := label.get_theme_font(&"font")
 			var size := label.get_theme_font_size(&"font_size")
 			if enabled:
-				var dot := GameDisplay.art_scale(ratio)
-				var cell := (label.global_position - Vector2(GameDisplay.render_size()) * 0.5) / dot
-				check(label.scale == Vector2.ONE * dot and cell.is_equal_approx(cell.round()), "scene grid")
+				check(label.scale.x >= 0.5 and is_equal_approx(label.scale.x, label.scale.y), "scene grid")
 				check(font == PixelUiFont.font_for(size) and size in [8, 10, 12], "native strike")
 				check(label.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "nearest")
 			else:

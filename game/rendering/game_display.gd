@@ -5,8 +5,8 @@ extends RefCounted
 
 const LOGICAL_WIDTH := 256
 const LOGICAL_HEIGHT := 240
-const WINDOWED_WIDTH: int = 1024
-const WINDOWED_HEIGHT: int = 960
+const WINDOWED_WIDTH: int = 1280
+const WINDOWED_HEIGHT: int = 720
 const NTSC_4_3_SIZE := Vector2i(640, 480)
 
 ## 桌面可用 -- --touch-controls 在独立窗口预览手机布局。

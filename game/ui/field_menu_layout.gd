@@ -50,9 +50,7 @@ func centered(x: float, y: float, width: float, height: float) -> Rect2i:
 
 var overview: Rect2i:
 	get:
-		if GameDisplay.is_stretch_4_3():
-			return rect(-810.0, 450.0, 1236.0, 900.0)
-		return centered(-160.0, 0.0, 1300.0, 900.0)
+		return rect(-810.0, 450.0, 1236.0, 900.0)
 
 
 # 右栏固定在主菜单的位置，切到紧凑的物品或装备页时也保持原有行距。
@@ -63,17 +61,15 @@ const COMMAND_HEIGHT := 560.0
 
 var commands: Rect2i:
 	get:
-		if GameDisplay.is_stretch_4_3():
-			return rect(450.0, 450.0, 360.0, 596.0)
-		return rect(SIDEBAR_LEFT, 450, SIDEBAR_WIDTH, COMMAND_HEIGHT)
+		return rect(450.0, 450.0, 360.0, 596.0)
 
 
 var level_badge: Rect2i:
 	get:
 		var menu := commands
-		var inset := pixels(20 if GameDisplay.is_stretch_4_3() else 42)
-		var gap := pixels_y(14 if GameDisplay.is_stretch_4_3() else COLUMN_GAP)
-		var height := pixels_y(76 if GameDisplay.is_stretch_4_3() else 86)
+		var inset := pixels(20)
+		var gap := pixels_y(14)
+		var height := pixels_y(76)
 		return Rect2i(menu.position.x + inset, menu.end.y + gap,
 				menu.size.x - 2 * inset, height)
 
@@ -87,7 +83,7 @@ var resources: Rect2i:
 var skill_details: Rect2i:
 	get:
 		var area := overview
-		var height := pixels_y(450) if GameDisplay.is_stretch_4_3() else 2 * pixels_y(100)
+		var height := pixels_y(450)
 		return Rect2i(area.position.x, area.end.y - height, area.size.x, height)
 
 
@@ -109,15 +105,11 @@ static func row(bounds: Rect2i, index: int, count: int, max_height: int = 0) -> 
 
 var submenu: Rect2i:
 	get:
-		if GameDisplay.is_stretch_4_3():
-			return centered(260.0, 310.0, 260.0, 200.0)
-		return centered(320.0, 310.0, 260.0, 200.0)
+		return centered(260.0, 310.0, 260.0, 200.0)
 
 var roster: Rect2i:
 	get:
-		if GameDisplay.is_stretch_4_3():
-			return rect(-760.0, 130.0, 790.0, 545.0)
-		return rect(-690.0, 125.0, 786.3, 530.0)
+		return rect(-760.0, 130.0, 790.0, 545.0)
 
 var equipment: Rect2i:
 	get:
@@ -128,10 +120,8 @@ var equipment: Rect2i:
 var inventory: Rect2i:
 	get:
 		var area := inventory_body if inventory_body.has_area() else overview
-		if GameDisplay.is_stretch_4_3():
-			var right_w := roundi(area.size.x * 0.56)
-			return Rect2i(area.end.x - right_w, area.position.y, right_w, area.size.y)
-		return Rect2i(area.get_center().x, area.position.y, (area.size.x + 1) >> 1, area.size.y)
+		var right_w := roundi(area.size.x * 0.56)
+		return Rect2i(area.end.x - right_w, area.position.y, right_w, area.size.y)
 
 
 var gear_officer: Rect2i
@@ -160,7 +150,7 @@ func fit_inventory() -> void:
 	var area := overview
 	var gap := pixels_y(COLUMN_GAP)
 	# 部位和换装选项复用同一列，不随库存数量改变头像区的宽度。
-	var list_width := pixels(645 if GameDisplay.is_stretch_4_3() else 702)
+	var list_width := pixels(645)
 	var profile_width := area.size.x - list_width
 	# 保持原头像上限，留出五位兵力和军师星号的空间。小窗改为上下排。
 	var face_size := mini(pixels(254), profile_width - pixels(104) - 46)

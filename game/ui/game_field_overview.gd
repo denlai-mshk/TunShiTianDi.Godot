@@ -44,8 +44,8 @@ static func draw_overview_commands(app, target, layout: FieldMenuLayout,
 static func _draw_party_header(app, target, painter: RomArt, layout: FieldMenuLayout) -> void:
 	UiSkin.frame(target, layout.overview)
 	var leader: int = -1 if app.state.formation.size() == 0 else app.state.formation[0]
-	var head_left := -750.0 if GameDisplay.is_stretch_4_3() else -690.0
-	UiSkin.scaled_portrait(target, painter, leader, layout.rect(head_left, 390.0 if GameDisplay.is_stretch_4_3() else 376.0, 200.0, 200.0), true)
+	var head_left := -750.0
+	UiSkin.scaled_portrait(target, painter, leader, layout.rect(head_left, 390.0, 200.0, 200.0), true)
 	draw_reference_text(app, target, layout, "大将", layout.centered(head_left + 303.0, 326.0, 150.0, 100.0), 44, UiSkin.muted)
 	draw_reference_text(app, target, layout,
 		"无" if leader < 0 else GameMenus.menu_member_name(app, app.state.member(leader)),
@@ -54,40 +54,7 @@ static func _draw_party_header(app, target, painter: RomArt, layout: FieldMenuLa
 
 static func draw_overview_party(app, target, painter: RomArt, layout: FieldMenuLayout,
 		roster_selection: int, roster) -> void:
-	if GameDisplay.is_stretch_4_3():
-		_draw_overview_party_4_3(app, target, painter, layout, roster_selection, roster)
-		return
-	_draw_party_header(app, target, painter, layout)
-	if not roster.is_empty():
-		UiSkin.frame(target, layout.roster)
-	var count := mini(roster.size(), 7)
-	for slot in count:
-		var member = app.state.member(roster[slot])
-		if member == null:
-			continue
-		var top: float = 105.0 - slot * 70.0
-		var name: Rect2i = layout.rect(-611.0, top, 294.0, 70.0)
-		var troops: Rect2i = layout.rect(-308.0, top, 367.0, 70.0)
-		var troop_text := str(member.soldiers) + " / " + str(member.maximum_soldiers)
-		draw_reference_text(app, target, layout, GameMenus.menu_member_name(app, member), name, 42)
-		draw_reference_text(app, target, layout, troop_text, troops,
-			42, null, HORIZONTAL_ALIGNMENT_RIGHT)
-		if slot == roster_selection:
-			draw_field_cursor(app, target, layout, layout.roster.position.x + layout.pixels(34), _rect_center_y(name))
-
-	var strat_x := 284.0
-	draw_reference_text(app, target, layout, "军师", layout.centered(strat_x, 101.0, 180.0, 100.0),
-		44, UiSkin.muted, HORIZONTAL_ALIGNMENT_CENTER)
-	if app.state.strategist_id >= 0:
-		UiSkin.scaled_portrait(target, painter, app.state.strategist_id,
-			layout.rect(strat_x - 100.0, 46.0, 200.0, 200.0), true)
-		draw_reference_text(app, target, layout, GameMenus.menu_member_name(app, app.state.member(app.state.strategist_id)),
-			layout.centered(strat_x, -190, 340, 82), 42, null, HORIZONTAL_ALIGNMENT_CENTER)
-	draw_reference_text(app, target, layout, "谋", layout.centered(strat_x - 130.0, -271.0, 60.0, 100.0), 42, UiSkin.muted)
-	draw_reference_text(app, target, layout, str(app.state.sp) + "/" + str(app.state.strategy_capacity),
-		layout.centered(strat_x + 37.0, -271.0, 250.0, 100.0), 42, null, HORIZONTAL_ALIGNMENT_RIGHT)
-	draw_reference_text(app, target, layout, FormationRules.name(app.state.map_formation_id),
-		layout.centered(strat_x + 2.0, -352.0, 320.0, 100.0), 42, null, HORIZONTAL_ALIGNMENT_RIGHT)
+	_draw_overview_party_4_3(app, target, painter, layout, roster_selection, roster)
 
 
 ## 4:3 CRT 主总览：左栏直排大将与军师放大头像，右栏上队列表、下独立谋略/阵法框。
@@ -182,13 +149,10 @@ static func draw_resource_summary(target, layout: FieldMenuLayout, frame: Rect2i
 static func draw_overview_value(target, layout: FieldMenuLayout,
 		bounds: Rect2i, label: String, value: int) -> void:
 	var label_width: int = layout.pixels(85)
-	if GameDisplay.is_stretch_4_3():
-		var min_points := maxi(10, layout.pixels(39))
-		var char_w := PixelUiFont.full_width(min_points) if GameplaySettings.pixel_font() else float(min_points)
-		var scaled_label := ceili(2.0 * char_w * GameplaySettings.font_scale())
-		label_width = mini(roundi(bounds.size.x * 0.56), maxi(label_width, scaled_label))
-	elif GameDisplay.touch_enabled and GameplaySettings.pixel_font():
-		label_width = maxi(label_width, ceili(2 * PixelUiFont.full_width(layout.pixels(39))))
+	var min_points := maxi(10, layout.pixels(39))
+	var char_w := PixelUiFont.full_width(min_points) if GameplaySettings.pixel_font() else float(min_points)
+	var scaled_label := ceili(2.0 * char_w * GameplaySettings.font_scale())
+	label_width = mini(roundi(bounds.size.x * 0.56), maxi(label_width, scaled_label))
 	var name := Rect2i(bounds.position.x, bounds.position.y, label_width, bounds.size.y)
 	var number := Rect2i(name.end.x, bounds.position.y, bounds.end.x - name.end.x, bounds.size.y)
 	draw_reference_text(null, target, layout, label, name, 39, UiSkin.muted)
@@ -203,10 +167,7 @@ static func draw_reference_text(app, target, layout: FieldMenuLayout, text,
 	for i in text.length():
 		advance += 0.59 if text.unicode_at(i) < 128 else 1.0
 	var points := layout.pixels(point_size)
-	if GameDisplay.is_stretch_4_3():
-		if point_size >= 39:
-			points = maxi(10, points)
-	elif GameDisplay.touch_enabled and GameplaySettings.pixel_font() and point_size >= 42:
+	if point_size >= 39:
 		points = maxi(10, points)
 	var size: int = mini(points,
 		maxi(1, floori(float(bounds.size.x) / advance)))
@@ -250,7 +211,7 @@ static func present_field_skills(app, skills: Array, empty: String) -> void:
 		var layout := FieldMenuLayout.new(target)
 		draw_field_overview(app, target, painter, int(FieldCommand.TACTICS), null, false)
 		var list := layout.skill_list
-		var compact := GameDisplay.is_stretch_4_3()
+		var compact := true
 		if compact:
 			var vis_rows := maxi(2, ceili(float(mini(20, maxi(1, skills.size()))) / 2.0))
 			var hug_h := layout.pixels_y(44 + vis_rows * 74)
@@ -286,59 +247,42 @@ static func present_field_skills(app, skills: Array, empty: String) -> void:
 
 ## 每项依次提供消耗、可用性、效果和状态。即使当前不能使用，也保留效果供比较。
 static func draw_skill_effect(app, target, layout: FieldMenuLayout, skill: Array, skill_name := "") -> void:
-	if GameDisplay.is_stretch_4_3():
-		var body := layout.skill_details.grow_individual(-layout.pixels(28), -layout.pixels_y(20),
-				-layout.pixels(28), -layout.pixels_y(20))
-		var header_h := layout.pixels_y(76)
-		var header := Rect2i(body.position.x, body.position.y, body.size.x, header_h)
-		var name_w := layout.pixels(290)
-		var cost_w := layout.pixels(340)
-		var name_box := Rect2i(header.position.x, header.position.y, name_w, header.size.y)
-		var cost_box := Rect2i(name_box.end.x + layout.pixels(12), header.position.y, cost_w, header.size.y)
-		var status_x := cost_box.end.x + layout.pixels(12)
-		var status_box := Rect2i(status_x, header.position.y, maxi(1, header.end.x - status_x), header.size.y)
-		if not skill_name.is_empty():
-			draw_reference_text(app, target, layout, skill_name, name_box, 42, GameOfficerSheet.HEADING)
-		draw_reference_text(app, target, layout, "消耗 %d 点" % skill[0], cost_box, 40, null,
-				HORIZONTAL_ALIGNMENT_LEFT if not skill_name.is_empty() else HORIZONTAL_ALIGNMENT_LEFT)
-		if skill.size() > 3 and not skill[3].is_empty():
-			draw_reference_text(app, target, layout, skill[3], status_box, 39,
-					UiSkin.muted if skill[1] else ItemDetails.change_color(-1), HORIZONTAL_ALIGNMENT_RIGHT)
-		var divider_y := header.end.y + layout.pixels_y(6)
-		target.fill(body.position.x, divider_y, body.size.x, 1, Color8(87, 86, 89))
-		var notes_top := divider_y + layout.pixels_y(12)
-		var notes_box := Rect2i(body.position.x, notes_top, body.size.x, maxi(1, body.end.y - notes_top))
-		if skill.size() > 2:
-			var effects: Array = skill[2]
-			var wrap_cols := maxi(10, floori(20.0 / GameplaySettings.font_scale()))
-			var wrapped: Array = []
-			for idx in effects.size():
-				var src: String = ZhScript.translate(str(effects[idx]))
-				var lines := FieldTextLayout.wrap_chinese(src, wrap_cols)
-				for line in lines:
-					wrapped.append([line, idx == 0])
-			var row_count := maxi(4, wrapped.size())
-			for r in mini(wrapped.size(), row_count):
-				var entry: Array = wrapped[r]
-				draw_reference_text(app, target, layout, entry[0],
-						FieldMenuLayout.row(notes_box, r, row_count), 39,
-						UiSkin.white if entry[1] else UiSkin.muted)
-		return
-	var body := layout.skill_details.grow_individual(-layout.pixels(45), -layout.pixels(24),
-			-layout.pixels(45), -layout.pixels(24))
-	var status_width := layout.pixels(290)
-	var notes := body.grow_individual(0, 0, -status_width - layout.pixels(24), 0)
-	var status := Rect2i(body.end.x - status_width, body.position.y, status_width, body.size.y)
-	var cost := "消耗　%d 点" % skill[0]
-	draw_reference_text(app, target, layout, cost, FieldMenuLayout.row(status, 0, 2), 39, null, HORIZONTAL_ALIGNMENT_RIGHT)
+	var body := layout.skill_details.grow_individual(-layout.pixels(28), -layout.pixels_y(20),
+			-layout.pixels(28), -layout.pixels_y(20))
+	var header_h := layout.pixels_y(76)
+	var header := Rect2i(body.position.x, body.position.y, body.size.x, header_h)
+	var name_w := layout.pixels(290)
+	var cost_w := layout.pixels(340)
+	var name_box := Rect2i(header.position.x, header.position.y, name_w, header.size.y)
+	var cost_box := Rect2i(name_box.end.x + layout.pixels(12), header.position.y, cost_w, header.size.y)
+	var status_x := cost_box.end.x + layout.pixels(12)
+	var status_box := Rect2i(status_x, header.position.y, maxi(1, header.end.x - status_x), header.size.y)
+	if not skill_name.is_empty():
+		draw_reference_text(app, target, layout, skill_name, name_box, 42, GameOfficerSheet.HEADING)
+	draw_reference_text(app, target, layout, "消耗 %d 点" % skill[0], cost_box, 40, null,
+			HORIZONTAL_ALIGNMENT_LEFT if not skill_name.is_empty() else HORIZONTAL_ALIGNMENT_LEFT)
 	if skill.size() > 3 and not skill[3].is_empty():
-		draw_reference_text(app, target, layout, skill[3], FieldMenuLayout.row(status, 1, 2), 36,
-				UiSkin.muted, HORIZONTAL_ALIGNMENT_RIGHT)
+		draw_reference_text(app, target, layout, skill[3], status_box, 39,
+				UiSkin.muted if skill[1] else ItemDetails.change_color(-1), HORIZONTAL_ALIGNMENT_RIGHT)
+	var divider_y := header.end.y + layout.pixels_y(6)
+	target.fill(body.position.x, divider_y, body.size.x, 1, Color8(87, 86, 89))
+	var notes_top := divider_y + layout.pixels_y(12)
+	var notes_box := Rect2i(body.position.x, notes_top, body.size.x, maxi(1, body.end.y - notes_top))
 	if skill.size() > 2:
 		var effects: Array = skill[2]
-		for i in mini(2, effects.size()):
-			draw_reference_text(app, target, layout, effects[i], FieldMenuLayout.row(notes, i, 2), 38,
-					UiSkin.white if i == 0 else UiSkin.muted)
+		var wrap_cols := maxi(10, floori(20.0 / GameplaySettings.font_scale()))
+		var wrapped: Array = []
+		for idx in effects.size():
+			var src: String = ZhScript.translate(str(effects[idx]))
+			var lines := FieldTextLayout.wrap_chinese(src, wrap_cols)
+			for line in lines:
+				wrapped.append([line, idx == 0])
+		var row_count := maxi(4, wrapped.size())
+		for r in mini(wrapped.size(), row_count):
+			var entry: Array = wrapped[r]
+			draw_reference_text(app, target, layout, entry[0],
+					FieldMenuLayout.row(notes_box, r, row_count), 39,
+					UiSkin.white if entry[1] else UiSkin.muted)
 
 
 ## 两栏都按实际槽位读取武将。撤销和重新排序时，兵力始终跟着本人。
@@ -383,8 +327,8 @@ static func present_field_list(app, command, team_page: int = -1, order: FieldOr
 		if team_page >= 0:
 			draw_overview_commands(app, target, layout, layout.submenu, TEAM_LABELS, team_page)
 		if order != null:
-			var col_w := 562.0 if GameDisplay.is_stretch_4_3() else 593.0
-			var right_x := -182.0 if GameDisplay.is_stretch_4_3() else -148.0
+			var col_w := 562.0
+			var right_x := -182.0
 			var left := layout.rect(-765, 145, col_w, 550)
 			var right := layout.rect(right_x, 145, col_w, 550)
 			_draw_order_column(app, target, layout, left, "待选", order.remaining,
@@ -412,15 +356,15 @@ static func draw_settings(app, target, layout: FieldMenuLayout, panel: MenuPanel
 	var content := frame.grow_individual(0, -margin, 0, -margin)
 	var arrow := Vector2i(layout.pixels(20), layout.pixels_y(32))
 	# 触屏上给方向盘留出左边的空位，分类标题与说明各自对齐。
-	var touch_inset := GameDisplay.touch_enabled and not (GameDisplay.is_stretch_4_3() and not GameplaySettings.virtual_buttons())
-	var label_inset := layout.pixels(328 if touch_inset else (78 if GameDisplay.is_stretch_4_3() else 100))
-	var summary_inset := layout.pixels(660 if touch_inset else (504 if GameDisplay.is_stretch_4_3() else 480))
+	var touch_inset := GameDisplay.touch_enabled and GameplaySettings.virtual_buttons()
+	var label_inset := layout.pixels(328 if touch_inset else 78)
+	var summary_inset := layout.pixels(660 if touch_inset else 504)
 	for i in panel.entries.size():
 		var row := FieldMenuLayout.row(content, i, panel.entries.size(), layout.pixels_y(132))
 		var entry: MenuEntry = panel.entries[i]
 		var active := panel.show_cursor and i == panel.selection
 		var tint = RpgPanelStyle.accent if active else UiSkin.white
-		var label := row.grow_individual(-layout.pixels(328 if touch_inset else (140 if GameDisplay.is_stretch_4_3() else 278)), 0, -layout.pixels(580 if GameDisplay.is_stretch_4_3() else 640), 0)
+		var label := row.grow_individual(-layout.pixels(328 if touch_inset else 140), 0, -layout.pixels(580), 0)
 		if entry is FieldSettings.Link:
 			label = Rect2i(row.position.x + label_inset, row.position.y,
 					summary_inset - label_inset - margin, row.size.y)
@@ -428,7 +372,7 @@ static func draw_settings(app, target, layout: FieldMenuLayout, panel: MenuPanel
 			draw_reference_text(app, target, layout, entry.menu_label, label, 42, tint)
 			draw_reference_text(app, target, layout, entry.summary, summary, 37, UiSkin.muted)
 		elif entry is FieldSettings.Option:
-			var value := row.grow_individual(-layout.pixels(640 if GameDisplay.is_stretch_4_3() else 690), 0, -layout.pixels(120 if GameDisplay.is_stretch_4_3() else 196), 0)
+			var value := row.grow_individual(-layout.pixels(640), 0, -layout.pixels(120), 0)
 			draw_reference_text(app, target, layout, entry.caption, label, 39, tint)
 			draw_reference_text(app, target, layout, entry.value_text, value, 39, tint, HORIZONTAL_ALIGNMENT_CENTER)
 			var top := roundi(_rect_center_y(row) - arrow.y * 0.5)
@@ -469,7 +413,7 @@ static func draw_field_list(app, target, bounds: Rect2i, panel, empty = null, ro
 		draw_reference_text(app, target, layout, title, header, 39, UiSkin.muted)
 	if count == 0:
 		draw_reference_text(app, target, layout, empty, FieldMenuLayout.row(content, heading, capacity),
-				39 if GameDisplay.is_stretch_4_3() else 38, UiSkin.muted)
+				39, UiSkin.muted)
 		return
 	for i in range(first, mini(count, first + visible)):
 		var row := FieldMenuLayout.row(content, heading + i - first, capacity)
@@ -530,9 +474,8 @@ static func present_field_inventory(app, owner, equipment: bool, picking_officer
 
 
 static func draw_inventory_officer(app, target, painter: RomArt, layout: FieldMenuLayout, owner) -> void:
-	if GameDisplay.is_stretch_4_3():
-		_draw_inventory_officer_4_3(app, target, painter, layout, owner)
-		return
+	_draw_inventory_officer_4_3(app, target, painter, layout, owner)
+	return
 	UiSkin.frame(target, layout.equipment)
 	var pad := layout.pixels(40)
 	var content := layout.equipment.grow(-pad)

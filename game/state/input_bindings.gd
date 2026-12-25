@@ -177,5 +177,5 @@ static func captions(action: String) -> Array:
 			keys.append(name)
 		else:
 			pad.append(name)
-	var sep := "/" if GameDisplay.is_stretch_4_3() else " / "
+	var sep := "/"
 	return [sep.join(keys), sep.join(pad)]

@@ -33,7 +33,7 @@ $versionLine = Select-String '^version/name="([0-9.]+)"' -Path "$root/export_pre
 $version = $versionLine.Matches[0].Groups[1].Value
 $pkgLine = Select-String '^package/unique_name="([^"]+)"' -Path "$root/export_presets.cfg"
 $pkgName = $pkgLine.Matches[0].Groups[1].Value
-$name = "TunShiTianDi-HD2D-v$version-Android-CRT.apk"
+$name = "TunShiTianDi-HD2D-v$version-Android-TC-CRT.apk"
 New-Item -ItemType Directory -Path $out -Force | Out-Null
 Push-Location $out
 try {

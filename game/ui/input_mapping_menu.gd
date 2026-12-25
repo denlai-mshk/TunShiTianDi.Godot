@@ -29,7 +29,7 @@ func _init(controls: TouchControls, on_back: Callable) -> void:
 
 
 static func _show_touch_row() -> bool:
-	return GameDisplay.touch_enabled and not (GameDisplay.is_stretch_4_3() and not GameplaySettings.virtual_buttons())
+	return GameDisplay.touch_enabled and GameplaySettings.virtual_buttons()
 
 
 func _update_values() -> void:
@@ -129,7 +129,7 @@ func _hint() -> String:
 
 
 func draw_mapping(app, target, layout: FieldMenuLayout) -> void:
-	var compact := GameDisplay.is_stretch_4_3()
+	var compact := true
 	var header := layout.overview
 	header.size.y = layout.pixels_y(76) if compact else layout.pixels(86)
 	var foot := header

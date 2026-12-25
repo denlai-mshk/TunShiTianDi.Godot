@@ -79,7 +79,7 @@ static func draw_officer_sheet(app, target, enemy = null) -> void:
 			tactics.append(tactic.name)
 	var forms := _formations(unit, profile, enemy != null)
 	var top := SHEET_HEIGHT * 0.5
-	var compact := GameDisplay.is_stretch_4_3()
+	var compact := true
 	var top_h: float = 545.0 if compact else float(TOP_HEIGHT)
 	var lesson_h: float = float(SHEET_HEIGHT) - top_h - float(GAP)
 	var lower := top - top_h - float(GAP)
@@ -152,7 +152,7 @@ static func _compact_gear_power(piece) -> String:
 static func _draw_identity(app, target, layout: FieldMenuLayout, bounds: Rect2i,
 		unit, profile, caption: String, fallen: bool, enemy: bool) -> void:
 	UiSkin.frame(target, bounds)
-	var compact := GameDisplay.is_stretch_4_3()
+	var compact := true
 	var pad := layout.pixels(20 if compact else 32)
 	var inner := bounds.grow(-pad)
 	var width := layout.pixels(310 if compact else 210)
@@ -220,34 +220,16 @@ static func _draw_stats(app, target, layout: FieldMenuLayout, bounds: Rect2i, un
 		else BattleLoadout.restored_strategy_points(unit.intelligence, app.state.maximum_sp)
 	var unlimited: bool = enemy and app.battle.unlimited_enemy_sp
 	var values := [unit.strength, unit.intelligence, unit.agility, unit.attack, unit.defense, strategy]
-	if GameDisplay.is_stretch_4_3():
-		var inner := bounds.grow(-layout.pixels(22))
-		for i in values.size():
-			var line := FieldMenuLayout.row(inner, i, values.size())
-			var value := "无限" if unlimited and i == values.size() - 1 else str(values[i])
-			_pair_split(app, target, layout, line, STAT_LABELS[i], value, 0.48)
-		return
-	var inner := bounds.grow(-layout.pixels(30))
-	# 只对整条的宽高取整一次，六行使用同一把尺。超出量表的数值仍原样显示。
-	var x := inner.position.x + layout.pixels(218)
-	var width := inner.end.x - x
-	var height := layout.pixels_y(24)
+	var inner := bounds.grow(-layout.pixels(22))
 	for i in values.size():
 		var line := FieldMenuLayout.row(inner, i, values.size())
-		var label := line
-		label.size.x = layout.pixels(186)
 		var value := "无限" if unlimited and i == values.size() - 1 else str(values[i])
-		_pair(app, target, layout, label, STAT_LABELS[i], value)
-		var y := line.get_center().y - (height >> 1)
-		target.fill(x, y, width, height, TRACK)
-		var filled := roundi(width * clampf(values[i] / 255.0, 0.0, 1.0))
-		if filled > 0:
-			target.fill(x, y, filled, height, BAR)
+		_pair_split(app, target, layout, line, STAT_LABELS[i], value, 0.48)
 
 
 static func _draw_gear(app, target, layout: FieldMenuLayout, bounds: Rect2i, unit) -> void:
 	UiSkin.frame(target, bounds)
-	var compact := GameDisplay.is_stretch_4_3()
+	var compact := true
 	var inner := bounds.grow(-layout.pixels(22 if compact else 30))
 	GameFieldOverview.draw_reference_text(app, target, layout, "当前装备", FieldMenuLayout.row(inner, 0, 6),
 			42, HEADING, HORIZONTAL_ALIGNMENT_CENTER)
@@ -289,7 +271,7 @@ static func _draw_gear(app, target, layout: FieldMenuLayout, bounds: Rect2i, uni
 static func _draw_lessons(app, target, layout: FieldMenuLayout, bounds: Rect2i,
 		title: String, names: Array[String], columns: int) -> void:
 	UiSkin.frame(target, bounds)
-	var compact := GameDisplay.is_stretch_4_3()
+	var compact := true
 	var pad := layout.pixels(22 if compact else 24)
 	var inner := bounds.grow(-pad)
 	var heading := inner

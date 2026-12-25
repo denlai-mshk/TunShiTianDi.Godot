@@ -48,9 +48,9 @@ static func centered_rows_top(bounds: Rect2i, rows: int, row_height: int) -> int
 
 static func confirmation(screen, popup: Rect2i, scale: float, yes: String, no: String, selection: int,
 		max_row_height := 0) -> void:
-	var padding := 4 if GameDisplay.is_stretch_4_3() else roundi(10.0 * scale)
+	var padding := 4
 	var content := popup.grow_individual(0, -padding, 0, -padding)
-	var font_size := maxi(10, roundi(40.0 * scale)) if GameDisplay.is_stretch_4_3() else roundi(38.0 * scale)
+	var font_size := maxi(10, roundi(40.0 * scale))
 	frame(screen, popup)
 	for row in 2:
 		var line := FieldMenuLayout.row(content, row, 2, max_row_height)
