@@ -51,11 +51,18 @@ static func confirmation(screen, popup: Rect2i, scale: float, yes: String, no: S
 	var padding := 4
 	var content := popup.grow_individual(0, -padding, 0, -padding)
 	var font_size := maxi(10, roundi(40.0 * scale))
+	var scaled_font := ceili(float(font_size) * GameplaySettings.font_scale())
+	var row_cap := max_row_height
+	if row_cap > 0:
+		# 保证确认选项行高足够容纳当前选单字体缩放，不被小行高截断。
+		var min_row := ceili(float(scaled_font) * 1.25)
+		@warning_ignore("integer_division")
+		row_cap = mini(content.size.y / 2, maxi(row_cap, min_row))
 	frame(screen, popup)
 	for row in 2:
-		var line := FieldMenuLayout.row(content, row, 2, max_row_height)
-		if max_row_height > 0 and GameplaySettings.pixel_font():
-			# 两字下沿贴齐字格，行高减一使字面中心上移半个逻辑像素。
+		var line := FieldMenuLayout.row(content, row, 2, row_cap)
+		if row_cap > 0 and GameplaySettings.pixel_font() and line.size.y > scaled_font + 1:
+			# 两字下沿贴齐字格，仅在余量充足时行高减一使字面中心上移半个逻辑像素。
 			line.size.y -= 1
 		choice_row(screen, yes if row == 0 else no, line, font_size, row == selection, true)
 

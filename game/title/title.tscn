@@ -61,7 +61,7 @@ offset_top = 174.0
 offset_right = 248.0
 offset_bottom = 189.0
 theme_override_font_sizes/font_size = 9
-text = "© 本宫企划／集英社"
+text = "網絡玩家致敬 REMASTER"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -73,7 +73,7 @@ offset_top = 200.0
 offset_right = 248.0
 offset_bottom = 215.0
 theme_override_font_sizes/font_size = 9
-text = "© CAPCOM 1989"
+text = "非商業版本 2026"
 horizontal_alignment = 1
 vertical_alignment = 1
 

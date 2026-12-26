@@ -200,8 +200,8 @@ static func draw_title_labels(target, brightness: float) -> void:
 	var color := TitleView.text_color(brightness)
 	var left := 8
 	var width := GameDisplay.LOGICAL_WIDTH - left * 2
-	UiSkin.text(target, "© 本宫企划／集英社", left, 174, width, 15, 9, color, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
-	UiSkin.text(target, "© CAPCOM 1989", left, 200, width, 15, 9, color, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
+	UiSkin.text(target, "網絡玩家致敬 REMASTER", left, 174, width, 15, 9, color, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
+	UiSkin.text(target, "非商業版本 2026", left, 200, width, 15, 9, color, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
 
 
 static func blit_tv(target, image: PixelImage, sx: int, sy: int, width: int,

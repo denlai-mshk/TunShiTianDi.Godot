@@ -113,22 +113,24 @@ static func show_field_skill_confirmation(app, question: String, confirm: Callab
 		var layout := FieldMenuLayout.new(target)
 		var frame: Rect2i
 		var choices: Rect2i
+		var max_row_height := 0
 		if list != null and list.columns == 2:
 			# 二列计策、阵法列表下方的说明区原位切换成提问与选项。
 			frame = layout.skill_details
-			var width := layout.pixels(220)
+			var width := maxi(60, layout.pixels(310))
 			choices = Rect2i(frame.end.x - width, frame.position.y, width, frame.size.y)
 			frame.size.x -= width + layout.pixels(FieldMenuLayout.COLUMN_GAP)
+			max_row_height = maxi(20, layout.pixels_y(112))
 		else:
 			# 选将页没有独立说明区，沿用行军对话框。
 			frame = DialoguePanel.field_frame(target.canvas_width)
 			choices = DialoguePanel.field_choice_bounds(target.canvas_width)
 		UiSkin.frame(target, frame)
-		var inset := layout.pixels(45)
+		var inset := layout.pixels(28)
 		GameFieldOverview.draw_reference_text(app, target, layout, question,
 				frame.grow_individual(-inset, 0, -inset, 0), 42)
 		UiSkin.confirmation(target, choices, layout.scale, current.entries[0].menu_label,
-				current.entries[1].menu_label, current.visible_selection, layout.pixels(50))
+				current.entries[1].menu_label, current.visible_selection, max_row_height)
 
 
 ## error==null 即通过）。
